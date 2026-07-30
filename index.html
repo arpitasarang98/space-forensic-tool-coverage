@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space-Forensic Tool Coverage Derivation Through Satellite System Profiling</title>
+<meta name="description" content="Space-Forensic Tool Coverage Derivation Through Satellite System Profiling. Cho, Sarang, Hong, Park — IEEE Access, 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#070B14;
+    --panel:#111726;
+    --panel-2:#161D2E;
+    --line:#232C40;
+    --cyan:#3FC6D8;
+    --cyan-deep:#2896A6;
+    --coral:#E2725B;
+    --ink:#EAEDF4;
+    --muted:#7C8AA3;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--void);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--cyan);}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.76rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--cyan);
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- orbit ring hero bg ---------- */
+  .orbitfield{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .orbitfield svg{position:absolute;right:-120px;top:-80px;width:640px;height:640px;opacity:0.5;}
+
+  header{position:relative;padding:96px 0 76px;border-bottom:1px solid var(--line);overflow:hidden;}
+  header .wrap{position:relative;z-index:1;}
+  h1.title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(1.9rem, 4.4vw, 3.1rem);
+    line-height:1.14;
+    margin:18px 0 8px;
+    letter-spacing:-0.01em;
+  }
+  h1.title .accent{color:var(--cyan);}
+  .subtitle{
+    font-size:clamp(1rem, 1.6vw, 1.15rem);
+    color:var(--muted);
+    max-width:640px;
+    margin:0 0 28px;
+  }
+  .authors{font-size:0.98rem;margin-bottom:6px;}
+  .authors b{font-weight:600;}
+  .affil{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.74rem;
+    color:var(--muted);
+    line-height:1.8;
+  }
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 20px;border-radius:3px;
+    font-family:'IBM Plex Mono', monospace;font-size:0.8rem;letter-spacing:0.02em;
+    text-decoration:none;border:1px solid var(--line);color:var(--ink);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .btn:hover{border-color:var(--cyan);}
+  .btn.primary{background:var(--cyan);color:#06171A;border-color:var(--cyan);font-weight:600;}
+  .btn.primary:hover{background:var(--cyan-deep); border-color:var(--cyan-deep);}
+
+  section{padding:68px 0;border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  h2.sec-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:clamp(1.4rem, 2.6vw, 1.9rem);
+    margin:6px 0 30px;
+  }
+
+  .abstract-panel{
+    background:var(--panel);
+    border-left:3px solid var(--cyan);
+    padding:26px 30px;border-radius:2px;
+    color:#D3D8E4;font-size:1rem;
+  }
+  .keywords{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;}
+  .kw{
+    font-family:'IBM Plex Mono', monospace;font-size:0.72rem;color:var(--muted);
+    border:1px solid var(--line);padding:4px 10px;border-radius:20px;
+  }
+
+  /* segment bands */
+  .segbands{display:flex;flex-direction:column;gap:14px;margin-top:10px;}
+  .segband{
+    display:grid;grid-template-columns:140px 1fr;gap:20px;
+    background:var(--panel);border:1px solid var(--line);border-radius:6px;
+    padding:20px 24px;align-items:center;
+  }
+  @media (max-width:600px){ .segband{grid-template-columns:1fr;} }
+  .segband .label{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.05rem;}
+  .segband .label small{display:block;font-family:'IBM Plex Mono',monospace;color:var(--cyan);font-size:0.7rem;margin-top:4px;letter-spacing:0.05em;}
+  .segband .desc{color:var(--muted);font-size:0.9rem;}
+  .segband .desc b{color:var(--ink);}
+
+  figure{margin:0 0 48px;}
+  figure img{width:100%;display:block;border-radius:4px;border:1px solid var(--line);background:#fff;}
+  figcaption{font-family:'IBM Plex Mono', monospace;font-size:0.76rem;color:var(--muted);margin-top:12px;line-height:1.6;}
+  figcaption b{color:var(--ink);}
+  .fig-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+  @media (max-width:760px){ .fig-grid{grid-template-columns:1fr;} }
+
+  /* profile code anatomy */
+  .code-anatomy{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:28px 24px;
+    overflow-x:auto;
+  }
+  .code-string{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:clamp(0.72rem, 2vw, 0.95rem);
+    white-space:nowrap;
+    margin-bottom:22px;
+  }
+  .code-string span{padding:3px 6px;border-radius:3px;}
+  .seg-1{background:rgba(63,198,216,0.18); color:#8FE1EC;}
+  .seg-2{background:rgba(226,114,91,0.18); color:#F0A491;}
+  .seg-3{background:rgba(122,196,120,0.18); color:#A8DDA6;}
+  .seg-4{background:rgba(216,196,63,0.18); color:#E9DC8F;}
+  .seg-5{background:rgba(160,120,220,0.18); color:#C9B4EE;}
+  .seg-6{background:rgba(63,138,216,0.18); color:#9CC7EE;}
+  .seg-7{background:rgba(220,90,140,0.18); color:#F0A3C1;}
+  .anatomy-legend{
+    display:grid;grid-template-columns:repeat(auto-fit, minmax(150px,1fr));gap:12px;
+  }
+  .anat-item{font-size:0.82rem;color:var(--muted);}
+  .anat-item .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;}
+  .anat-item b{color:var(--ink);}
+
+  /* short vs detailed */
+  .code-flow{
+    display:flex;flex-wrap:wrap;align-items:center;gap:14px;
+    margin-top:28px;font-family:'IBM Plex Mono', monospace;font-size:0.82rem;
+  }
+  .code-pill{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    padding:8px 16px; color:var(--ink);
+  }
+  .code-pill.hi{border-color:var(--cyan); color:var(--cyan);}
+  .code-arrow{color:var(--muted);}
+
+  /* coverage matrix */
+  .matrix-scroll{overflow-x:auto;}
+  table.matrix{border-collapse:collapse; width:100%; min-width:820px; font-size:0.8rem;}
+  table.matrix th, table.matrix td{
+    border:1px solid var(--line); padding:8px 10px; text-align:center;
+  }
+  table.matrix th{
+    font-family:'IBM Plex Mono', monospace; font-weight:500; font-size:0.68rem;
+    color:var(--muted); background:var(--panel-2); white-space:nowrap;
+  }
+  table.matrix td:first-child, table.matrix th:first-child{
+    text-align:left; font-family:'IBM Plex Sans', sans-serif; color:var(--ink); font-size:0.78rem;
+    white-space:nowrap; background:var(--panel);
+  }
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;}
+  .dot.on{background:var(--cyan);}
+  .dot.off{background:var(--line);}
+  .matrix-note{font-family:'IBM Plex Mono', monospace; font-size:0.74rem; color:var(--muted); margin-top:14px;}
+
+  /* incident cards */
+  .incident-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  @media (max-width:760px){ .incident-grid{grid-template-columns:1fr;} }
+  .incident-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:26px;
+  }
+  .incident-card h3{font-family:'Space Grotesk',sans-serif; margin:0 0 4px; font-size:1.15rem;}
+  .incident-card .meta{font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--coral); margin-bottom:14px;}
+  .incident-card p{color:var(--muted); font-size:0.88rem; margin:0 0 14px;}
+  .incident-stat{
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-top:1px dashed var(--line); padding-top:12px; margin-top:12px;
+  }
+  .incident-stat .num{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.4rem; color:var(--cyan);}
+  .incident-stat .lbl{font-size:0.76rem; color:var(--muted); text-align:right; max-width:60%;}
+
+  /* metric cards */
+  .metric-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:760px){ .metric-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:480px){ .metric-grid{grid-template-columns:1fr;} }
+  .metric-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:22px 18px; text-align:center;
+  }
+  .metric-card .val{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:2rem; color:var(--cyan);}
+  .metric-card .lbl{font-size:0.8rem; color:var(--muted); margin-top:6px;}
+  .caveat{
+    font-family:'IBM Plex Mono', monospace; font-size:0.76rem; color:var(--coral); margin-top:20px; line-height:1.7;
+  }
+
+  /* citation */
+  .cite-box{background:var(--panel-2); border:1px solid var(--line); border-radius:6px; padding:24px; position:relative;}
+  .cite-box pre{margin:0; font-family:'IBM Plex Mono', monospace; font-size:0.8rem; color:#D3D8E4; white-space:pre-wrap; word-break:break-word;}
+  .copy-btn{
+    position:absolute; top:16px; right:16px; background:transparent; border:1px solid var(--line);
+    color:var(--muted); font-family:'IBM Plex Mono', monospace; font-size:0.72rem; padding:6px 12px;
+    border-radius:3px; cursor:pointer;
+  }
+  .copy-btn:hover{border-color:var(--cyan); color:var(--cyan);}
+
+  .authors-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:20px;}
+  @media (max-width:700px){ .authors-grid{grid-template-columns:1fr;} }
+  .author-card{border:1px solid var(--line); border-radius:6px; padding:20px; background:var(--panel);}
+  .author-card h4{font-family:'Space Grotesk',sans-serif; margin:0 0 6px; font-size:1.02rem;}
+  .author-card p{font-size:0.84rem; color:var(--muted); margin:0;}
+
+  footer{padding:44px 0 56px; font-size:0.85rem; color:var(--muted);}
+  footer a{color:var(--muted); text-decoration:underline;}
+  .funding{
+    font-family:'IBM Plex Mono', monospace; font-size:0.7rem; color:var(--muted); line-height:1.8;
+    margin-top:18px; border-top:1px solid var(--line); padding-top:18px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="orbitfield" aria-hidden="true">
+    <svg viewBox="0 0 640 640">
+      <circle cx="320" cy="320" r="120" fill="none" stroke="#3FC6D8" stroke-width="1" opacity="0.5"/>
+      <circle cx="320" cy="320" r="200" fill="none" stroke="#3FC6D8" stroke-width="1" opacity="0.35"/>
+      <circle cx="320" cy="320" r="280" fill="none" stroke="#3FC6D8" stroke-width="1" opacity="0.2"/>
+      <circle cx="320" cy="320" r="6" fill="#3FC6D8"/>
+      <circle cx="440" cy="200" r="4" fill="#E2725B"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="eyebrow">IEEE Access · Vol. 14, 2026 · pp. 72313–72330 · Open Access</div>
+    <h1 class="title">Space-Forensic Tool Coverage Derivation<br>Through <span class="accent">Satellite System Profiling</span></h1>
+    <p class="subtitle">A segment-based profiling code and forensic tool coverage model for investigating cyber incidents across the Space, Link, and Ground segments of satellite systems.</p>
+    <p class="authors"><b>Bae Geun Cho</b> · <b>Arpita Dinesh Sarang</b> · <b>Jun-Ho Hong</b> · <b>Ki-Woong Park</b><sup>*</sup>, Member, IEEE</p>
+    <p class="affil">
+      SysCore Laboratory, Sejong University, Seoul · <br>
+      SysCore Laboratory, Department of Computer and Information Security, Sejong University, Seoul · <br>
+      Sungshin Women's University, Seoul · Department of Information Security, Sejong University, Seoul <br>
+      *Corresponding author: woongbak@sejong.ac.kr
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://doi.org/10.1109/ACCESS.2026.3686372" target="_blank" rel="noopener">Read the paper ↗</a>
+      <a class="btn" href="#citation">Cite this work</a>
+      <a class="btn" href="https://github.com/arpitasarang98" target="_blank" rel="noopener">GitHub profile ↗</a>
+    </div>
+  </div>
+</header>
+
+<section id="abstract">
+  <div class="wrap">
+    <div class="eyebrow">Abstract</div>
+    <h2 class="sec-title">Why terrestrial IT forensics doesn't work in orbit</h2>
+    <div class="abstract-panel">
+      <p>The expanding commercialization of reusable launch vehicles is driving a rapid increase in satellite systems — and with it, a growing wave of cyber threats: ground station compromise, satellite link disruption, and terminal vulnerabilities. Conventional IT forensics, built for terrestrial environments, is nearly inapplicable in space: long propagation delays, restricted visibility, space-specific protocols like CCSDS, and embedded RTOS-based architectures demand a fundamentally different approach.</p>
+      <p>This paper hierarchically profiles satellite systems across the <b>Space–Link–Ground</b> segment structure, codifies the artifacts each segment generates, and systematically maps them to specialized signal-analysis tools and general IT forensic tools through a profiling code. The result is a <b>forensic tool coverage model</b> that tells an investigator exactly which tools apply to which artifact, in which segment — validated through simulated scenarios based on the Viasat KA-SAT and Landsat-7/Terra intrusion incidents.</p>
+    </div>
+    <div class="keywords">
+      <span class="kw">Cyber Threat Analysis</span>
+      <span class="kw">Forensic Tool Coverage</span>
+      <span class="kw">Satellite Digital Forensics</span>
+      <span class="kw">Segment-Based Forensic Structuring</span>
+      <span class="kw">Space Infrastructure Security</span>
+      <span class="kw">Space Cybersecurity</span>
+    </div>
+  </div>
+</section>
+
+<section id="segments">
+  <div class="wrap">
+    <div class="eyebrow">Satellite System Profiling</div>
+    <h2 class="sec-title">Three segments, one artifact flow</h2>
+    <figure>
+      <img src="assets/images/fig1-satellite-structure.png" alt="Satellite system structure diagram showing Space Segment, Link Segment, and Ground Segment with their components and data collection flow.">
+      <figcaption><b>Fig. 1</b> — Satellite system structure: how orbit, payload, and BUS data move from the spacecraft through the link to the Mission Operations Centre.</figcaption>
+    </figure>
+    <div class="segbands">
+      <div class="segband">
+        <div class="label">Space<small>SC</small></div>
+        <div class="desc"><b>Extreme environment, no physical access.</b> RTOS-based embedded CPUs, CAN/RS422/SpaceWire buses. Artifacts: status &amp; event logs, TM-based satellite state, dump files, camera images.</div>
+      </div>
+      <div class="segband">
+        <div class="label">Link<small>LK</small></div>
+        <div class="desc"><b>The RF bridge between space and ground.</b> TC uplink, TM downlink, CCSDS-based protocols across VHF/UHF/L/S/C/X/Ku/Ka bands. Artifacts: RF signals, I/Q captures, network packets.</div>
+      </div>
+      <div class="segband">
+        <div class="label">Ground<small>GS</small></div>
+        <div class="desc"><b>Where most forensic evidence actually lives.</b> Mission Operations Centre, antennas, control systems. Artifacts: RF logs, system/network logs, databases, user accounts, storage.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="structure">
+  <div class="wrap">
+    <div class="eyebrow">System Structure</div>
+    <h2 class="sec-title">Inside the satellite &amp; the ground station</h2>
+    <div class="fig-grid">
+      <figure style="margin-bottom:0;">
+        <img src="assets/images/fig2-satellite-tree.png" alt="Tree diagram of satellite structure showing BUS subsystems CDHS, AOCS, EPS, COMS, STS, PS and their components, alongside the Payload.">
+        <figcaption><b>Fig. 2</b> — Satellite structure: BUS subsystems (CDHS, AOCS, EPS, COMS, STS, PS) and Payload.</figcaption>
+      </figure>
+      <figure style="margin-bottom:0;">
+        <img src="assets/images/fig3-ground-segment.png" alt="Ground station segment structure diagram showing the Mission Operations Centre with SOS, FDS, MPS, and IR subsystems connecting to ground stations and the user.">
+        <figcaption><b>Fig. 3</b> — Ground station segment structure: MOC subsystems (SOS, FDS, MPS, IR) feeding data to the user.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="profiling">
+  <div class="wrap">
+    <div class="eyebrow">Profiling-Based Coding</div>
+    <h2 class="sec-title">Anatomy of a profile code</h2>
+    <p style="color:var(--muted); max-width:680px; margin-top:-14px;">Every artifact gets a structured address: <i>Segment – Domain – Subsystem – Flow – Interface – Format</i>, then an underscore and the forensic tool that reads it. This one recovers a telemetry packet from the OBC's downlink using S-band RF, decoded with SatDump.</p>
+
+    <div class="code-anatomy" style="margin-top:26px;">
+      <div class="code-string">
+        <span class="seg-1">SC</span>–<span class="seg-2">B/CDHS</span>–<span class="seg-3">OBC</span>–<span class="seg-4">DL[SC→LK→GS]</span>–<span class="seg-5">SbandRF</span>–<span class="seg-6">TMpkt</span>_<span class="seg-7">Satdump</span>
+      </div>
+      <div class="anatomy-legend">
+        <div class="anat-item"><span class="sw" style="background:#3FC6D8;"></span><b>Segment</b> — SC (Space)</div>
+        <div class="anat-item"><span class="sw" style="background:#E2725B;"></span><b>Domain</b> — BUS / CDHS</div>
+        <div class="anat-item"><span class="sw" style="background:#7AC478;"></span><b>Subsystem</b> — OBC</div>
+        <div class="anat-item"><span class="sw" style="background:#D8C43F;"></span><b>Flow</b> — Downlink, Space→Link→Ground</div>
+        <div class="anat-item"><span class="sw" style="background:#A078DC;"></span><b>Interface</b> — S-band RF</div>
+        <div class="anat-item"><span class="sw" style="background:#3F8AD8;"></span><b>Format</b> — TM packet (CCSDS)</div>
+        <div class="anat-item"><span class="sw" style="background:#DC5A8C;"></span><b>Forensic tool</b> — SatDump</div>
+      </div>
+    </div>
+
+    <figure style="margin-top:36px;">
+      <img src="assets/images/fig4-profiling-coding.png" alt="Diagram of profiling coding rules showing the Segment, Domain, Subsystem, Flow, Interface, Format, and Forensic Tool structure with example values for each field.">
+      <figcaption><b>Fig. 4</b> — Profiling coding rules, as defined in the paper, with the full set of segment/domain/subsystem values.</figcaption>
+    </figure>
+
+    <p style="color:var(--muted); max-width:680px;">Detailed codes like the one above are built for investigators and automation. Operators get a simpler <b>short code</b> — just segment, data type, and flow direction — to react in seconds:</p>
+
+    <div class="code-flow">
+      <span class="code-pill hi">SC-DL-TM</span>
+      <span class="code-arrow">→ expands to →</span>
+      <span class="code-pill">SC-B/CDHS-OBC-DL[SC→LK→GS]-SbandRF/CCSDS-TMpkt</span>
+      <span class="code-arrow">→ tools →</span>
+      <span class="code-pill">gr-satellites · Kaitai Struct · Wireshark</span>
+    </div>
+  </div>
+</section>
+
+<section id="coverage">
+  <div class="wrap">
+    <div class="eyebrow">Digital Forensic Tools</div>
+    <h2 class="sec-title">Forensic tool coverage, by segment</h2>
+    <p style="color:var(--muted); max-width:680px; margin-top:-14px;">A condensed view of Table 4 from the paper — which tools can directly parse which artifact, across all three segments.</p>
+    <div class="matrix-scroll" style="margin-top:24px;">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Segment · Task</th>
+            <th>SatDump</th><th>gr-satellites</th><th>GNU Radio</th><th>Wireshark</th>
+            <th>Zeek</th><th>Kibana</th><th>PostgreSQL</th><th>pandas</th>
+            <th>Autopsy</th><th>KAPE</th><th>Volatility3</th><th>binwalk</th><th>Ghidra</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Space · Telemetry decoding</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Space · Orbit calculation</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Space · RF demodulation</td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Link · Signal recovery</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Link · Session tracking</td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Link · CCSDS frame analysis</td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Ground · Log correlation</td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Ground · DB / transaction analysis</td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Ground · Network forensics</td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Ground · Disk forensics</td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td></tr>
+          <tr><td>Ground · Memory / binary</td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot off"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="matrix-note">● tool can directly parse/decode the artifact &nbsp;·&nbsp; ○ not natively supported for this task &nbsp;·&nbsp; condensed from Table 4; full appendix tables (8–11) cover 20+ tools per segment.</p>
+  </div>
+</section>
+
+<section id="incidents">
+  <div class="wrap">
+    <div class="eyebrow">System Invasion Scenarios</div>
+    <h2 class="sec-title">Tested against two real intrusions</h2>
+    <div class="incident-grid">
+      <div class="incident-card">
+        <h3>Viasat KA-SAT</h3>
+        <div class="meta">Ground station intrusion · 2022</div>
+        <p>A modem OFFLINE cascade across a European beam, traced from short code <code>GS-DL-TM</code> through <code>GS-INT-VPN</code> to an external VPN intrusion that issued mass management commands and destroyed modem firmware.</p>
+        <div class="incident-stat">
+          <div class="num">35 → ~8 days</div>
+          <div class="lbl">estimated full response time, real incident vs. modeled workflow</div>
+        </div>
+      </div>
+      <div class="incident-card">
+        <h3>Landsat-7 / Terra</h3>
+        <div class="meta">Ground station intrusion · 2007–2008</div>
+        <p>Attackers gained the ability to execute satellite commands via a compromised ground station. Detection time was never publicly disclosed — used here as a case for proactive, real-time detection rather than quantitative comparison.</p>
+        <div class="incident-stat">
+          <div class="num">~197 days</div>
+          <div class="lbl">typical APT detection window this model targets shortening to hours/days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="performance">
+  <div class="wrap">
+    <div class="eyebrow">Performance Evaluation · Simulated (n=20, seed=42)</div>
+    <h2 class="sec-title">Shortcode + coverage matrix vs. unstructured response</h2>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="val">61%</div>
+        <div class="lbl">faster evidence collection (219.7s → 84.6s)</div>
+      </div>
+      <div class="metric-card">
+        <div class="val">94%</div>
+        <div class="lbl">fewer unnecessary tool invocations (ratio 0.60 → 0.03)</div>
+      </div>
+      <div class="metric-card">
+        <div class="val">85% <span style="font-size:1rem;color:var(--muted);">vs 45%</span></div>
+        <div class="lbl">root cause correctly identified, proposed model vs. baseline</div>
+      </div>
+    </div>
+    <p class="caveat">⚠ These figures come from a simulated pipeline comparison (Pipeline A vs. Pipeline B) using a Python scenario generator, not live satellite operations — real-world environments, security policy, and system performance may lower the actual improvement rate. The authors report this as a theoretical upper limit.</p>
+  </div>
+</section>
+
+<section id="citation">
+  <div class="wrap">
+    <div class="eyebrow">Cite this work</div>
+    <h2 class="sec-title">BibTeX</h2>
+    <div class="cite-box">
+      <button class="copy-btn" onclick="copyCite()">Copy</button>
+      <pre id="cite-text">@article{cho2026spaceforensic,
+  title     = {Space-Forensic Tool Coverage Derivation Through Satellite System Profiling},
+  author    = {Cho, Bae Geun and Sarang, Arpita Dinesh and Hong, Jun-Ho and Park, Ki-Woong},
+  journal   = {IEEE Access},
+  volume    = {14},
+  pages     = {72313--72330},
+  year      = {2026},
+  publisher = {IEEE},
+  doi       = {10.1109/ACCESS.2026.3686372}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section id="authors">
+  <div class="wrap">
+    <div class="eyebrow">Authors</div>
+    <h2 class="sec-title">Team</h2>
+    <div class="authors-grid">
+      <div class="author-card">
+        <h4>Bae Geun Cho</h4>
+        <p>SysCore Laboratory, Sejong University · Former Satellite Operations Engineer (iOPS), now with CES, a satellite imagery provider. Research: satellite systems, remote sensing, information security.</p>
+      </div>
+      <div class="author-card">
+        <h4>Arpita Dinesh Sarang</h4>
+        <p>SysCore Laboratory, Dept. of Computer and Information Security, Sejong University · Ph.D. candidate focused on cyber threat intelligence for software infrastructures and system security.</p>
+      </div>
+      <div class="author-card">
+        <h4>Jun-Ho Hong</h4>
+        <p>Sungshin Women's University · Assistant Professor, Dept. of Convergence Security Engineering. Background in personal information protection law and policy.</p>
+      </div>
+      <div class="author-card">
+        <h4>Ki-Woong Park <span style="color:var(--cyan);">*</span></h4>
+        <p>Dept. of Information Security, Sejong University · Full Professor. Secure systems design for cloud, networked, and embedded systems · woongbak@sejong.ac.kr</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 The Authors. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+    <div class="funding">
+      Funding: Institute of Information &amp; Communications Technology Planning and Evaluation (IITP), funded by MSIT — Information Security Core Technology Development Program (Project Nos. RS-2026-25519773, RS-2024-00438551), Realistic Content Core Technology Development Program (Project No. RS-2023-00228996), Information Technology Research Center (ITRC) Program (Project No. IITP-2026-RS-2021-II211816); National Research Foundation of Korea (NRF), funded by MSIT — Basic Research Program (Project No. RS-2026-25481431).
+    </div>
+  </div>
+</footer>
+
+<script>
+  function copyCite(){
+    const text = document.getElementById('cite-text').innerText;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = document.querySelector('.copy-btn');
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(()=>{ btn.textContent = original; }, 1600);
+    });
+  }
+</script>
+
+</body>
+</html>
